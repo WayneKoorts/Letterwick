@@ -1,0 +1,279 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  color: #233d42;
+  background: #fbfaf5;
+  font:
+    15px "Segoe UI",
+    sans-serif;
+}
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+  border: 1px solid #d8ddd7;
+  border-radius: 6px;
+  background: #fffdf7;
+  padding: 8px 13px;
+}
+button:hover {
+  filter: brightness(0.96);
+}
+:focus-visible {
+  outline: 3px solid #e76f51;
+  outline-offset: -3px;
+}
+main,
+.mail {
+  display: flex;
+  height: 100vh;
+  min-width: 0;
+}
+.mail {
+  flex: 1;
+}
+.mail[hidden] {
+  display: none;
+}
+aside,
+.list {
+  position: relative;
+  flex: none;
+}
+aside {
+  width: min(var(--nav), 25vw);
+  background: #264653;
+  color: white;
+  padding: 20px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+h1,
+h2,
+h3,
+.body {
+  font-family: Georgia, serif;
+}
+h1 {
+  font-size: clamp(20px, 2vw, 30px);
+  margin: 8px 0 36px;
+}
+h2 {
+  font-size: 34px;
+  margin: 0 0 20px;
+}
+aside button {
+  text-align: left;
+  color: inherit;
+  background: none;
+  border: 0;
+}
+aside .active,
+.primary {
+  background: #226c65;
+  color: white;
+}
+aside small {
+  color: #e9c46a;
+  letter-spacing: 0.13em;
+}
+aside hr {
+  width: 100%;
+  border: 0;
+  border-top: 1px solid #ffffff40;
+}
+footer {
+  margin-top: auto;
+  display: grid;
+  gap: 12px;
+}
+footer span {
+  font-size: 13px;
+}
+.list {
+  width: min(var(--list), 37vw);
+  border-right: 1px solid #cccfc6;
+  background: #f7f6ef;
+  display: flex;
+  flex-direction: column;
+}
+.list header {
+  padding: 24px 20px 15px;
+}
+.list input,
+input:not([type="checkbox"]) {
+  width: 100%;
+  padding: 9px;
+  border: 1px solid #bfc8bf;
+  border-radius: 5px;
+  background: #fffefa;
+}
+.scroll {
+  overflow: auto;
+  padding: 0 8px;
+}
+.scroll button {
+  display: grid;
+  text-align: left;
+  gap: 5px;
+  width: 100%;
+  padding: 15px;
+  border: 0;
+  border-bottom: 1px solid #dedfd5;
+  border-radius: 0;
+  background: none;
+}
+.compact .scroll button {
+  padding: 7px 15px;
+}
+.scroll strong {
+  font: 600 17px Georgia;
+}
+.current,
+.scroll button.current {
+  background: #ece3c4;
+  border-left: 4px solid #2a9d8f;
+}
+.resize,
+aside .resize {
+  position: absolute;
+  right: -3px;
+  top: 0;
+  width: 6px;
+  height: 100%;
+  cursor: col-resize;
+  padding: 0;
+  z-index: 2;
+  border: 0;
+  background: transparent;
+}
+article,
+.calendar {
+  padding: 26px clamp(16px, 3vw, 44px);
+  overflow: auto;
+  flex: 1;
+  min-width: 0;
+}
+.tools,
+.calendar header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+.tools button:first-of-type,
+.card {
+  background: #deeae0;
+}
+.by {
+  border-block: 1px solid #d9dcd2;
+  display: grid;
+  gap: 5px;
+  padding: 17px 0;
+}
+.body {
+  white-space: pre-line;
+  font-size: 20px;
+  line-height: 1.55;
+  max-width: 67ch;
+}
+.card {
+  margin-top: 18px;
+}
+iframe {
+  width: 100%;
+  border: 0;
+  height: 220px;
+}
+.calendar h2 {
+  margin: 0 auto 0 0;
+}
+.calendar header {
+  flex-wrap: wrap;
+}
+.grid {
+  display: grid;
+  grid-template-columns: 52px repeat(5, minmax(95px, 1fr));
+}
+.grid > div {
+  border-right: 1px solid #d9dbd4;
+}
+.head,
+.allday {
+  height: 42px;
+  width: 100%;
+  border: 0;
+  background: none;
+}
+.head {
+  font-weight: 600;
+}
+.allday {
+  font-size: 12px;
+  border-block: 1px solid #ddded5;
+  overflow: hidden;
+}
+.hour {
+  display: block;
+  height: 72px;
+}
+.column {
+  position: relative;
+  background: repeating-linear-gradient(
+    to bottom,
+    #ddded6 0 1px,
+    transparent 1px 72px
+  );
+}
+.event {
+  position: absolute;
+  overflow: hidden;
+  background: var(--tone);
+  border: 2px solid #fbfaf5;
+  padding: 5px;
+  text-align: left;
+  color: #223b40;
+}
+.event strong,
+.event small {
+  display: block;
+}
+.event.chosen {
+  background: #276e65;
+  color: white;
+}
+.error {
+  position: fixed;
+  bottom: 10px;
+  right: 10px;
+  background: #ffdfcd;
+  padding: 12px;
+}
+dialog {
+  width: 400px;
+  padding: 24px;
+  border: 1px solid #bbc8bd;
+  border-radius: 10px;
+  color: #264653;
+  background: #fbfaf5;
+}
+dialog::backdrop {
+  background: #18303266;
+}
+label {
+  display: block;
+  margin: 12px 0;
+}
+label input {
+  margin-top: 4px;
+}
+dialog .tools {
+  justify-content: flex-end;
+  margin: 20px 0 0;
+}
