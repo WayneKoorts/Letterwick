@@ -10,6 +10,7 @@
     lanes,
     type Appointment,
   } from "$lib/calendar";
+  import Icon from "$lib/Icon.svelte";
   import "./letterwick.css";
   type Summary = { id: number; sender: string; subject: string };
   type Plugin = { id: string; label: string; enabled: boolean };
@@ -182,7 +183,7 @@
   class:compact={prefs.compact}
 >
   <aside>
-    <h1>Letterwick</h1>
+    <h1><Icon name="letter" />Letterwick</h1>
     <small>MAILBOX</small>{#each ["Inbox", "Archive"] as f}<button
         class:active={page === "Inbox" && folder === f}
         onclick={() => {
@@ -194,19 +195,17 @@
           }
         }}
       >
-        {f}
+        <Icon name={f === "Inbox" ? "inbox" : "archive"} />{f}
       </button>{/each}
     <hr />
     <button
       class:active={page === "Calendar"}
       onclick={() => (page = "Calendar")}
     >
-      Calendar
+      <Icon name="calendar" />Calendar
     </button>
     <footer>
-      <button onclick={() => (page = "Preferences")}>Preferences</button><span>
-        WK　 Wayne Koorts
-      </span>
+      <button class:active={page === "Preferences"} onclick={() => (page = "Preferences")}><Icon name="settings" />Preferences</button><span class="account"><b>WK</b> Wayne Koorts</span>
     </footer>
     <button
       class="resize"
@@ -218,12 +217,12 @@
     <section class="list">
       <header>
         <h2>{folder}</h2>
-        <input
+        <div class="search"><Icon name="search" /><input
           placeholder="Search mail"
           aria-label="Search mail"
           bind:value={query}
           oninput={() => load().catch(fail)}
-        />
+        /></div>
       </header>
       <div class="scroll">
         {#each rows as m}<button
@@ -244,16 +243,16 @@
       ></button>
     </section>
     <article>
-      {#if selected}<div class="tools">
+      {#if selected}<div class="reader-toolbar">
           {#if linked}<button onclick={() => linked && openEvent(linked)}>
-              Open event
+              <Icon name="calendar" />Open event
             </button>{:else}{#each plugins.filter((p) => p.enabled) as p}<button
                 onclick={newEvent}
               >
-                {p.label}
+                <Icon name="calendar" />{p.label}
               </button>{/each}{/if}
         </div>
-        <h2>{selected.subject}</h2>
+        <div class="letter"><h2>{selected.subject}</h2>
         <div class="by"><span class="avatar" aria-hidden="true">{selected.sender.split(" ").map(part=>part[0]).join("")}</span><b>{selected.sender}</b><small>To Wayne</small></div>
         {#if selected.id === 3}<iframe
             title="Newsletter"
@@ -264,30 +263,29 @@
             class="card"
             onclick={() => linked && openEvent(linked)}
           >
-            {linked.title}　·　{linked.day}　{clock(
-              linked.start,
-            )}　{linked.place} →
-          </button>{/if}{/if}
+            <span class="date-leaf"><small>{label(linked.day, { month: "short" })}</small><b>{label(linked.day, { day: "numeric" })}</b></span>
+            <span><strong>{linked.title}</strong><small>{label(linked.day, { weekday: "short", day: "numeric", month: "short", year: "numeric" })} · {linked.start < 0 ? "All day" : clock(linked.start) + "–" + clock(linked.finish)}{linked.place ? " · " + linked.place : ""}</small></span>
+          </button>{/if}</div>{/if}
     </article>
   </section>
   {#if page === "Calendar"}<section class="calendar">
       <header>
         <h2>{label(shift(week, 3), { month: "long", year: "numeric" })}</h2>
-        <button
+        <div class="week-nav"><button aria-label="Previous week"
           onclick={() => {
             week = shift(week, -7);
             day = week;
           }}
         >
-          ‹ Previous
-        </button><button
+          ‹
+        </button><button aria-label="Next week"
           onclick={() => {
             week = shift(week, 7);
             day = week;
           }}
         >
-          Next ›
-        </button><button onclick={() => (page = "Inbox")}>Back to email</button>
+          ›
+        </button></div><button onclick={() => (page = "Inbox")}><Icon name="back" />Back to email</button>
       </header>
       <div class="grid">
         <div>
@@ -303,7 +301,7 @@
               class:current={day === d}
               onclick={() => (day = d)}
             >
-              {label(d, { weekday: "short", day: "numeric" })}
+              <small>{label(d, { weekday: "short" })}</small><strong>{label(d, { day: "numeric" })}</strong>
             </button>
             <div class="allday">
               {#each events.filter((e) => e.day === d && e.start < 0) as e}<button
@@ -329,7 +327,7 @@
                     "%;width:" +
                     100 / slot.count +
                     "%;--tone:" +
-                    ["#cee5dc", "#f4d99a", "#f6cbb2"][
+                    ["#dce7df", "#e8dfcd", "#e6dedf"][
                       Math.abs(slot.event.id ?? 0) % 3
                     ]}
                   onclick={() => edit(slot.event)}
@@ -342,14 +340,14 @@
           </div>{/each}
       </div>
     </section>{/if}
-  {#if page === "Preferences"}<article>
-      <h2>Preferences</h2>
+  {#if page === "Preferences"}<article class="preferences">
+      <h2>Preferences</h2><h3>Appearance</h3>
       <label>
-        <input
+        Compact inbox<input
           type="checkbox"
           bind:checked={prefs.compact}
           onchange={() => pref().catch(fail)}
-        /> Compact inbox
+        />
       </label>{#each ["nav", "list"] as key}<label>
           {key === "nav" ? "Sidebar" : "Message list"} width
           <input
@@ -384,21 +382,21 @@
       </label>
     </article>{/if}
 </main>
-<dialog bind:this={dialog} onclose={() => (draft = null)}>
+<dialog aria-labelledby="editor-title" bind:this={dialog} onclose={() => (draft = null)}>
   {#if draft}<form
       onsubmit={(e) => {
         e.preventDefault();
         commit();
       }}
     >
-      <h2>{draft.id ? "Edit event" : "New event"}</h2>
+      <h2 id="editor-title">{draft.id ? "Edit event" : "New event"}</h2>
       <label>Title<input required bind:value={draft.title} /></label><label>
         Date<input required type="date" bind:value={draft.day} />
-      </label>{#if draft.start >= 0}<label>
+      </label>{#if draft.start >= 0}<div class="time-pair"><label>
           Start<input required type="time" bind:value={start} />
         </label><label>
           End<input required type="time" bind:value={finish} />
-        </label>{/if}<label>Location<input bind:value={draft.place} /></label>
+        </label></div>{/if}<label>Location<input bind:value={draft.place} /></label>
       <div class="tools">
         <button type="button" onclick={() => dialog.close()}>
           Cancel
