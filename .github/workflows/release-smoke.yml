@@ -1,0 +1,35 @@
+name: Verify published Windows installer
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Published release tag
+        required: true
+        default: v0.1.0
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright psutil
+      - name: Install published release and verify
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          gh release download "$env:RELEASE_TAG" --pattern '*setup.exe' --dir "$env:RUNNER_TEMP"
+          $installer = Get-Item "$env:RUNNER_TEMP/*setup.exe"
+          $dest = Join-Path $env:RUNNER_TEMP Letterwick
+          $p = Start-Process $installer.FullName -ArgumentList '/S', "/D=$dest" -WindowStyle Hidden -PassThru -Wait
+          if ($p.ExitCode) { throw "Installer failed" }
+          python tools/verify.py "$dest/letterwick.exe" results-ci
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: installed-release-results
+          path: results-ci/

@@ -50,8 +50,8 @@ def launch(pw, profile):
                 time.sleep(.2)
         browser = pw.chromium.connect_over_cdp(url)
         context = browser.contexts[0]
-        page = context.pages[0]
-        page.set_default_timeout(12000)
+        page = context.pages[0] if context.pages else context.wait_for_event("page", timeout=60000)
+        page.set_default_timeout(30000)
         page.locator("article h2").filter(has_text="Studio walkthrough").wait_for()
         return app, browser, page
     except BaseException:
@@ -178,6 +178,7 @@ with sync_playwright() as pw:
         report['runs'].append(run(pw,n))
         (output/'measurements.json').write_text(json.dumps(report,indent=2))
         print('Completed run',n,flush=True)
+
 
 
 
