@@ -23,6 +23,8 @@ This is a useful planning test because one ordinary task exercises the reader, t
 
 ## Starting point for future plans
 
+The [feature list](feature-list.md) translates these priorities into capabilities, proposed milestones and workflows to verify.
+
 - **Mail and appearance.** The Windows prototype has a searchable, paged fixture of 10,000 messages, offline HTML reading with inline images, and saved pane widths and density. Modern Stationery is the current visual direction. Real accounts and synchronization are future planning decisions. [Inbox screenshot](../results/modern-stationery/inbox.png)
 - **Calendar and extensions.** The five-day calendar supports all-day and overlapping events. The current manifest lets users install, disable, and remove message actions that open an event draft. Removing an action preserves appointments already created with it. Calendar provider support and broader plugin capabilities remain open. [Example manifest](../extensions/create-event.json)
 - **Portability and memory.** Windows has an installed-app baseline. Linux and macOS still need equivalent workflow and memory checks. Compare the same workload and metric across releases, including a warmed-up session. The baseline records both private working set and private bytes. [Measurement method and baseline](../results/README.md)
