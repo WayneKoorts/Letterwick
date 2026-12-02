@@ -129,10 +129,12 @@ def run(pw, number):
         btn('Cancel').click()
         btn('Preferences').click()
         btn('Disable').click()
+        btn('Enable').wait_for()
         btn('Inbox').click()
-        assert btn('Create event').count()==0
+        btn('Create event').wait_for(state='detached')
         btn('Preferences').click()
         btn('Remove').click()
+        btn('Remove').wait_for(state='detached')
         page.locator('input[type=file]').set_input_files(str(Path(__file__).resolve().parents[1]/'extensions/create-event.json'))
         btn('Disable').wait_for()
         for value,expected in [({"version":99},"version"),({"version":1,"context":"message","action":"other"},"draft-event")]:
@@ -176,6 +178,7 @@ with sync_playwright() as pw:
         report['runs'].append(run(pw,n))
         (output/'measurements.json').write_text(json.dumps(report,indent=2))
         print('Completed run',n,flush=True)
+
 
 
 
