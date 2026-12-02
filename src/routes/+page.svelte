@@ -13,6 +13,8 @@
   import "./letterwick.css";
   type Summary = { id: number; sender: string; subject: string };
   type Plugin = { id: string; label: string; enabled: boolean };
+  type Suggestion = Pick<Appointment, "day" | "start" | "finish" | "place">;
+  let suggestion: Suggestion | null = null;
   let page = "Inbox",
     folder = "Inbox",
     query = "",
@@ -63,9 +65,16 @@
     const v = ++bodyVersion;
     selected = m;
     content = "";
+    suggestion = null;
     if (m) {
-      const text = await invoke<string>("body", { id: m.id });
-      if (v === bodyVersion) content = text;
+      const text = await invoke<{
+        text: string;
+        suggestion: Suggestion | null;
+      }>("body", { id: m.id });
+      if (v === bodyVersion) {
+        content = text.text;
+        suggestion = text.suggestion;
+      }
     }
   }
   async function load(append = false) {
@@ -96,10 +105,10 @@
       id: null,
       source: selected.id,
       title: selected.subject,
-      day: selected.id === 1 ? "2026-12-03" : day,
-      start: selected.id === 1 ? 840 : 540,
-      finish: selected.id === 1 ? 900 : 600,
-      place: selected.id === 1 ? "Studio B" : "",
+      day: suggestion?.day ?? day,
+      start: suggestion?.start ?? 540,
+      finish: suggestion?.finish ?? 600,
+      place: suggestion?.place ?? "",
     });
   }
   function openEvent(e: Appointment) {

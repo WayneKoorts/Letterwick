@@ -30,6 +30,7 @@ fn install(db: &Connection, raw: &str) -> Result<(), String> {
 fn init(db: &mut Connection) -> Result<(), Box<dyn std::error::Error>> {
     let tx = db.transaction()?;
     tx.execute_batch("CREATE TABLE IF NOT EXISTS messages(id INTEGER PRIMARY KEY,folder TEXT,sender TEXT,subject TEXT,body TEXT); CREATE TABLE IF NOT EXISTS events(id INTEGER PRIMARY KEY,source INTEGER UNIQUE,title TEXT,day TEXT,start INT,finish INT,place TEXT);CREATE TABLE IF NOT EXISTS plugins(id TEXT PRIMARY KEY,label TEXT,enabled INT);CREATE TABLE IF NOT EXISTS prefs(id INTEGER PRIMARY KEY,value TEXT);")?;
+    tx.execute_batch("CREATE TABLE IF NOT EXISTS suggestions(message INTEGER PRIMARY KEY,day TEXT,start INT,finish INT,place TEXT); INSERT OR IGNORE INTO suggestions VALUES(1,'2026-12-03',840,900,'Studio B');")?;
     if tx.query_row("SELECT count(*) FROM messages", [], |r| r.get::<_, i64>(0))? == 0 {
         let senders = [
             "Mara Chen",
@@ -103,11 +104,12 @@ fn err(e: rusqlite::Error) -> String {
     e.to_string()
 }
 #[tauri::command]
-fn body(db: State<Db>, id: i64) -> Result<String, String> {
-    db.lock()
-        .unwrap()
-        .query_row("SELECT body FROM messages WHERE id=?", [id], |r| r.get(0))
-        .map_err(err)
+fn body(db: State<Db>, id: i64) -> Result<Value, String> {
+    db.lock().unwrap().query_row("SELECT body,day,start,finish,place FROM messages LEFT JOIN suggestions ON messages.id=suggestions.message WHERE messages.id=?", [id], |r| {
+ let day:Option<String>=r.get(1)?;
+ let suggestion=if let Some(day)=day {json!({"day":day,"start":r.get::<_,i64>(2)?,"finish":r.get::<_,i64>(3)?,"place":r.get::<_,String>(4)?})} else {Value::Null};
+ Ok(json!({"text":r.get::<_,String>(0)?,"suggestion":suggestion}))
+ }).map_err(err)
 }
 #[tauri::command]
 fn snapshot(db: State<Db>) -> Result<Value, String> {
