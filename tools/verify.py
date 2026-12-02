@@ -98,6 +98,7 @@ def run(pw, number):
             if number==1: page.screenshot(path=output/'calendar.png')
             btn('Back to email').click()
             if number==1: page.screenshot(path=output/'inbox.png')
+            interaction_peak=[max(v[i] for v in readings) for i in (0,1)]
             checkpoints={}
             for i in range(20):
                 btn('Open event').click()
@@ -106,21 +107,58 @@ def run(pw, number):
         finally:
             done.set()
             thread.join()
-        result={"inbox":base,"peak":[max(v[i] for v in readings) for i in (0,1)],"cycles":checkpoints}
+        result={"inbox":base,"peak":interaction_peak,"cycles":checkpoints}
+        if number==3:
+            extended={}
+            for i in range(80):
+                btn('Open event').click()
+                btn('Back to email').click()
+                if i+1 in (20,40,60,80): extended[str(i+21)]=settled()
+            result['extended_cycles']=extended
         page.locator('.scroll button').nth(1).click()
         btn('Create event').click()
         assert page.get_by_label('Title',exact=True).input_value()=='Updated floor plan'
         btn('Cancel').click()
         btn('Preferences').click()
         btn('Disable').click()
+        btn('Inbox').click()
+        assert btn('Create event').count()==0
+        btn('Preferences').click()
         btn('Remove').click()
         page.locator('input[type=file]').set_input_files(str(Path(__file__).resolve().parents[1]/'extensions/create-event.json'))
         btn('Disable').wait_for()
+        for value,expected in [({"version":99},"version"),({"version":1,"context":"message","action":"other"},"draft-event")]:
+            page.locator('input[type=file]').set_input_files({"name":"bad.json","mimeType":"application/json","buffer":json.dumps(value).encode()})
+            page.get_by_role('alert').filter(has_text=expected).wait_for()
+            btn('Dismiss').click()
+        page.get_by_label('Compact inbox').check()
+        slider=page.get_by_role('slider',name='Message list width')
+        slider.fill('310')
+        btn('Archive').click()
+        page.get_by_placeholder('Search mail').fill('floor plan')
+        target=page.locator('.scroll button').nth(22)
+        target.click()
+        subject=page.locator('article h2').inner_text()
+        pos=page.locator('.scroll').evaluate('(el)=>el.scrollTop')
+        assert pos>0
+        btn('Create event').click()
+        page.get_by_label('Date',exact=True).fill('2026-12-08')
+        btn('Save event').click()
+        page.locator('.event.chosen').wait_for()
+        btn('Back to email').click()
+        assert page.locator('article h2').inner_text()==subject
+        assert page.get_by_placeholder('Search mail').input_value()=='floor plan'
+        assert abs(page.locator('.scroll').evaluate('(el)=>el.scrollTop')-pos)<2
+        assert page.locator('.list h2').inner_text()=='Archive'
+
     finally:
         stop(app)
     app,browser,page=launch(pw,profile)
     try:
         page.get_by_role('button',name='Open event',exact=True).wait_for()
+        page.get_by_role('button',name='Preferences',exact=True).click()
+        assert page.get_by_label('Compact inbox').is_checked()
+        assert page.get_by_role('slider',name='Message list width').input_value()=='310'
     finally:
         stop(app)
     return result
@@ -130,4 +168,6 @@ with sync_playwright() as pw:
         report['runs'].append(run(pw,n))
         (output/'measurements.json').write_text(json.dumps(report,indent=2))
         print('Completed run',n,flush=True)
+
+
 
