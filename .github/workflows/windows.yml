@@ -1,0 +1,44 @@
+name: Windows prototype
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - run: npm run build
+      - run: cargo test --locked --release --manifest-path src-tauri/Cargo.toml
+      - run: npm run tauri build -- --bundles nsis
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Letterwick-Windows
+          path: src-tauri/target/release/bundle/nsis/*.exe
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright psutil
+      - name: Install and exercise offline workflow
+        shell: pwsh
+        run: |
+          $installer = Get-Item src-tauri/target/release/bundle/nsis/*.exe
+          $dest = Join-Path $env:RUNNER_TEMP Letterwick
+          $process = Start-Process $installer.FullName -ArgumentList "/S", "/D=$dest" -Wait -PassThru
+          if ($process.ExitCode) { throw "Installer exited $($process.ExitCode)" }
+          python tools/verify.py "$dest/letterwick.exe" results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Windows-evidence
+          path: results/
