@@ -1,5 +1,10 @@
 name: Windows prototype
-on: [push, workflow_dispatch]
+on:
+  push:
+    paths-ignore:
+      - 'results/**'
+      - '**/*.md'
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -42,3 +47,4 @@ jobs:
         with:
           name: Windows-evidence
           path: results/
+

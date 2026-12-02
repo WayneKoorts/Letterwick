@@ -110,11 +110,19 @@ def run(pw, number):
         result={"inbox":base,"peak":interaction_peak,"cycles":checkpoints}
         if number==3:
             extended={}
+            dom={}
+            session=page.context.new_cdp_session(page)
             for i in range(80):
                 btn('Open event').click()
                 btn('Back to email').click()
-                if i+1 in (20,40,60,80): extended[str(i+21)]=settled()
+                if i+1 in (20,40,60,80):
+                    extended[str(i+21)]=settled()
+                    dom[str(i+21)]=session.send('Memory.getDOMCounters')
             result['extended_cycles']=extended
+            result['dom_before_gc']=dom
+            session.send('HeapProfiler.collectGarbage')
+            result['after_forced_gc']=settled()
+            result['dom_after_gc']=session.send('Memory.getDOMCounters')
         page.locator('.scroll button').nth(1).click()
         btn('Create event').click()
         assert page.get_by_label('Title',exact=True).input_value()=='Updated floor plan'
