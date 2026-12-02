@@ -182,7 +182,7 @@
   class:compact={prefs.compact}
 >
   <aside>
-    <h1>◩ Letterwick</h1>
+    <h1>Letterwick</h1>
     <small>MAILBOX</small>{#each ["Inbox", "Archive"] as f}<button
         class:active={page === "Inbox" && folder === f}
         onclick={() => {
@@ -254,7 +254,7 @@
               </button>{/each}{/if}
         </div>
         <h2>{selected.subject}</h2>
-        <div class="by"><b>{selected.sender}</b><small>To Wayne</small></div>
+        <div class="by"><span class="avatar" aria-hidden="true">{selected.sender.split(" ").map(part=>part[0]).join("")}</span><b>{selected.sender}</b><small>To Wayne</small></div>
         {#if selected.id === 3}<iframe
             title="Newsletter"
             sandbox=""
@@ -318,6 +318,7 @@
             >
               {#each lanes(events.filter((e) => e.day === d)) as slot}<button
                   class="event"
+                  title={slot.event.title+" · "+clock(slot.event.start)+"–"+clock(slot.event.finish)}
                   class:chosen={slot.event.id === highlight}
                   style={"top:" +
                     (slot.event.start - low) * 1.2 +

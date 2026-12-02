@@ -277,3 +277,11 @@ dialog .tools {
   justify-content: flex-end;
   margin: 20px 0 0;
 }
+
+.by { grid-template-columns: 42px 1fr; align-items:center; column-gap:12px }
+.avatar { grid-row:span 2; display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#e9c46a;color:#264653;font:bold 18px Georgia }
+.event strong {overflow-wrap:anywhere;font-size:14px;line-height:1.1}
+.event small {font-size:11px}
+.event:focus-visible,.event:hover {z-index:1}
+article .tools button {background:#264653;color:#fff}
+article .card {background:#fffdf7;border-left:5px solid #2a9d8f;padding:16px;text-align:left}
